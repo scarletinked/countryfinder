@@ -58,19 +58,21 @@ function mergeFeatures(a: CountryFeature, b: CountryFeature): CountryFeature {
   return { ...a, feature: { ...a.feature, geometry: merged } as Feature<Geometry> };
 }
 
-// The map data's Morocco runs on into most of Western Sahara. Their border is the 27°40'N
-// parallel, so Morocco is cut there and Western Sahara is drawn as its own shape below it.
+// The map data splits Western Sahara oddly: its coastal belt is part of Morocco and only the
+// inland part is "W. Sahara". The two are merged and split again along their real border,
+// the 27°40'N parallel, so each gets the land on its own side, coast included.
 const MOROCCO_ID = 504;
+const WESTERN_SAHARA_ID = 732;
 const WESTERN_SAHARA_NORTH = 27.667;
 
-// Keep the part of a ring north of a parallel (Sutherland–Hodgman against one edge)
-function clipRingNorthOf(ring: number[][], lat: number): number[][] {
+// Keep the part of a ring on one side of a parallel (Sutherland–Hodgman against one edge)
+function clipRing(ring: number[][], lat: number, north: boolean): number[][] {
   const out: number[][] = [];
   for (let i = 0; i < ring.length - 1; i++) {
     const a = ring[i];
     const b = ring[i + 1];
-    const aIn = a[1] >= lat;
-    const bIn = b[1] >= lat;
+    const aIn = north ? a[1] >= lat : a[1] <= lat;
+    const bIn = north ? b[1] >= lat : b[1] <= lat;
     if (aIn) out.push(a);
     if (aIn !== bIn) {
       const t = (lat - a[1]) / (b[1] - a[1]);
@@ -82,9 +84,9 @@ function clipRingNorthOf(ring: number[][], lat: number): number[][] {
   return out;
 }
 
-function clipNorthOf(geometry: Geometry, lat: number): Geometry {
+function clip(geometry: Geometry, lat: number, north: boolean): Geometry {
   const polygons = toMultiPolygonCoords(geometry)
-    .map((poly) => poly.map((ring) => clipRingNorthOf(ring, lat)).filter((ring) => ring.length > 0))
+    .map((poly) => poly.map((ring) => clipRing(ring, lat, north)).filter((ring) => ring.length > 0))
     .filter((poly) => poly.length > 0);
   return { type: "MultiPolygon", coordinates: polygons };
 }
@@ -99,21 +101,33 @@ export async function loadCountries(): Promise<CountryFeature[]> {
 
   const collection = topojson.feature(topology, topology.objects.countries);
 
+  // Morocco and Western Sahara as one shape, with the arcs they share dissolved
+  const moroccoAndSahara = topojson.merge(
+    topology,
+    topology.objects.countries.geometries.filter((g) =>
+      [MOROCCO_ID, WESTERN_SAHARA_ID].includes(Number(g.id))
+    ) as Parameters<typeof topojson.merge>[1]
+  );
+
   const all = collection.features
     .filter((f) => f.geometry !== null)
-    .map((f) => ({
-      id: f.id === undefined || f.id === null ? NaN : Number(f.id),
-      name: COUNTRY_NAMES[Number(f.id)],
-      mapName: (f.properties as { name?: string } | null)?.name ?? "",
-      feature: f as CountryFeature["feature"],
-    }));
+    .map((f) => {
+      const id = f.id === undefined || f.id === null ? NaN : Number(f.id);
+      let feature = f as CountryFeature["feature"];
+      if (id === MOROCCO_ID || id === WESTERN_SAHARA_ID) {
+        const geometry = clip(moroccoAndSahara, WESTERN_SAHARA_NORTH, id === MOROCCO_ID);
+        feature = { ...feature, geometry };
+      }
+      return {
+        id,
+        name: COUNTRY_NAMES[id],
+        mapName: (f.properties as { name?: string } | null)?.name ?? "",
+        feature,
+      };
+    });
   const raw: CountryFeature[] = all
     .filter((c) => c.name !== undefined)
-    .map(({ id, name, feature }) =>
-      id === MOROCCO_ID
-        ? { id, name, feature: { ...feature, geometry: clipNorthOf(feature.geometry, WESTERN_SAHARA_NORTH) } }
-        : { id, name, feature }
-    );
+    .map(({ id, name, feature }) => ({ id, name, feature }));
 
   // Territories never asked about (Western Sahara, Antarctica, Taiwan, Puerto Rico…).
   // They're still drawn, so the sea doesn't show through, and still named on a wrong click.
