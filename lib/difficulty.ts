@@ -27,7 +27,7 @@ const EASY = new Set([
 const HARD = new Set([
   "Benin", "Burkina Faso", "Burundi", "Central African Republic", "Comoros",
   "Republic of the Congo", "Djibouti", "Equatorial Guinea", "Eritrea", "Gabon",
-  "Gambia", "Guinea", "Guinea-Bissau", "Lesotho", "Liberia", "Malawi", "Rwanda",
+  "The Gambia", "Guinea", "Guinea-Bissau", "Lesotho", "Liberia", "Malawi", "Rwanda",
   "Sierra Leone", "Togo", "Eswatini", "South Sudan",
   "Belize", "El Salvador", "Honduras", "Nicaragua", "Guyana", "Suriname",
   "Trinidad and Tobago",

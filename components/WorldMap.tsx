@@ -38,6 +38,8 @@ interface WorldMapProps {
   features: CountryFeature[];
   // Land drawn in grey behind the playable shapes for context; it can't be guessed
   surroundings?: CountryFeature[];
+  // Land never asked about (Western Sahara, Antarctica…), drawn like the countries so a wrong click can name it
+  otherLand?: CountryFeature[];
   // "us" draws the states on an Albers projection with Alaska and Hawaii inset;
   // "ca" draws the provinces on an Albers conic centred on Canada
   map?: MapKind;
@@ -50,7 +52,7 @@ interface WorldMapProps {
 }
 
 const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
-  { features, surroundings, map = "world", markerPosition, highlightId, onMarkerPlace, parrotDestLngLat, borders = true },
+  { features, surroundings, otherLand, map = "world", markerPosition, highlightId, onMarkerPlace, parrotDestLngLat, borders = true },
   ref
 ) {
   const svgRef = useRef<SVGSVGElement>(null);
@@ -296,6 +298,17 @@ const WorldMap = forwardRef<WorldMapHandle, WorldMapProps>(function WorldMap(
             fill="#dcd8cc"
             stroke="#b9b2a0"
             strokeWidth={0.5}
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
+        {otherLand?.map((f) => (
+          <path
+            key={`o${f.id}`}
+            data-id={f.id}
+            d={pathGen(f.feature) ?? ""}
+            fill="#e9dcbc"
+            stroke={borders ? "#9c8a63" : "#e9dcbc"}
+            strokeWidth={0.75}
             vectorEffect="non-scaling-stroke"
           />
         ))}

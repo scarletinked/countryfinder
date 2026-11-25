@@ -38,7 +38,7 @@ export const HINTS: Record<string, string> = {
     "Has its own calendar, which runs about seven to eight years behind the one most of the world uses. Coffee is said to have been discovered here, and it was never colonised.",
   Gabon:
     "Nearly 90% covered by rainforest. On its Loango coast, hippos have been filmed surfing in the Atlantic.",
-  Gambia:
+  "The Gambia":
     "The smallest country on mainland Africa: a thin strip along a river, surrounded on three sides by Senegal.",
   Ghana:
     "In 1957, led by Kwame Nkrumah, it became the first colony south of the Sahara to win independence. It used to be called the Gold Coast.",

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useCallback, useMemo, useState } from "react";
 import { useGameState } from "@/hooks/useGameState";
-import { loadCountries } from "@/lib/countries";
+import { loadCountries, otherLand } from "@/lib/countries";
 import { loadStates } from "@/lib/states";
 import { loadProvinces } from "@/lib/provinces";
 import { pickAny, pickCountryForTier, HITS_TO_ADVANCE, TIER_LABELS } from "@/lib/difficulty";
@@ -36,6 +36,7 @@ const CAPITALS_BY_MAP: Record<MapKind, Record<string, string>> = {
 export default function GameContainer() {
   const [state, dispatch] = useGameState();
   const [allCountries, setAllCountries] = useState<CountryFeature[]>([]);
+  const [worldOtherLand, setWorldOtherLand] = useState<CountryFeature[]>([]);
   const [allStates, setAllStates] = useState<CountryFeature[]>([]);
   const [allProvinces, setAllProvinces] = useState<CountryFeature[]>([]);
   const [loadingMap, setLoadingMap] = useState(true);
@@ -48,6 +49,7 @@ export default function GameContainer() {
   useEffect(() => {
     Promise.all([loadCountries(), loadStates(), loadProvinces()]).then(([c, s, p]) => {
       setAllCountries(c);
+      setWorldOtherLand(otherLand());
       setAllStates(s);
       setAllProvinces(p);
       setLoadingMap(false);
@@ -67,8 +69,8 @@ export default function GameContainer() {
   const mode = MODE_INFO[state.mode];
   // Every country but Canada, drawn in grey around the Canada map
   const canadaSurroundings = useMemo(
-    () => allCountries.filter((c) => c.id !== CANADA_ID),
-    [allCountries]
+    () => [...allCountries.filter((c) => c.id !== CANADA_ID), ...worldOtherLand],
+    [allCountries, worldOtherLand]
   );
 
   // Everything drawn on the map, and the places a round can ask about (DC is drawn but never asked)
@@ -121,7 +123,8 @@ export default function GameContainer() {
     const target = state.rounds[state.currentRound].targetCountry;
     // Judge only by the shapes as drawn, so the result always matches what the player sees
     const drawnIds = mapRef.current?.countryIdsAt(state.markerPosition) ?? [];
-    const hit = mapFeatures.find((c) => c.id === drawnIds.find((id) => id !== target.id)) ?? null;
+    const clickable = mode.map === "world" ? [...mapFeatures, ...worldOtherLand] : mapFeatures;
+    const hit = clickable.find((c) => c.id === drawnIds.find((id) => id !== target.id)) ?? null;
     // A tap on sea just outside the target still counts; a tap inside a different country never does
     const isCorrect =
       drawnIds.includes(target.id) ||
@@ -138,7 +141,7 @@ export default function GameContainer() {
       setParrotDestLngLat(getLandmarkPoint(target.feature));
     }
     dispatch({ type: "SUBMIT_GUESS", isCorrect, distanceMiles, score });
-  }, [state, dispatch, mapFeatures]);
+  }, [state, dispatch, mapFeatures, worldOtherLand, mode.map]);
 
   // Set while the delayed advance is pending, so extra clicks on "Next" do nothing
   const advancingRef = useRef(false);
@@ -218,6 +221,7 @@ export default function GameContainer() {
           ref={mapRef}
           features={mapFeatures}
           surroundings={mode.map === "ca" ? canadaSurroundings : undefined}
+          otherLand={mode.map === "world" ? worldOtherLand : undefined}
           map={mode.map}
           markerPosition={state.markerPosition}
           highlightId={isResult ? currentRound.targetCountry.id : null}

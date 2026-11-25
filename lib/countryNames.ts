@@ -19,7 +19,7 @@ export const COUNTRY_NAMES: Record<number, string> = {
   232: "Eritrea",
   231: "Ethiopia",
   266: "Gabon",
-  270: "Gambia",
+  270: "The Gambia",
   288: "Ghana",
   324: "Guinea",
   624: "Guinea-Bissau",

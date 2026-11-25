@@ -20,7 +20,7 @@ export const CAPITALS: Record<string, string> = {
   Eritrea: "Asmara",
   Ethiopia: "Addis Ababa",
   Gabon: "Libreville",
-  Gambia: "Banjul",
+  "The Gambia": "Banjul",
   Ghana: "Accra",
   Guinea: "Conakry",
   "Guinea-Bissau": "Bissau",
