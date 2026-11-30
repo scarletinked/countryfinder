@@ -44,21 +44,13 @@ export default function HomeScreen({ countries, loading, leaderboards, onStart }
                 mode={m}
                 best={bests[m] ?? null}
                 selected={selected === m}
+                loading={loading}
                 onSelect={() => setSelected(m)}
+                onPlay={() => onStart(m)}
               />
             ))}
           </div>
-
-          <div className="mt-5">
-            <button
-              onClick={() => onStart(selected)}
-              disabled={loading}
-              className="group inline-flex items-center justify-center gap-2 bg-atlas-red px-6 py-3 text-base font-medium text-paper transition hover:brightness-110 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
-            >
-              {loading ? "Unrolling the maps…" : "Play game"}
-              {!loading && <span className="transition-transform group-hover:translate-x-1">→</span>}
-            </button>
-          </div>
+          {loading && <p className="mt-3 text-sm text-ink-muted">Unrolling the maps…</p>}
         </section>
 
         {/* Leaderboard for the picked game */}
@@ -77,35 +69,53 @@ function GameOption({
   mode,
   best,
   selected,
+  loading,
   onSelect,
+  onPlay,
 }: {
   mode: GameMode;
   best: number | null;
   selected: boolean;
+  loading: boolean;
   onSelect: () => void;
+  onPlay: () => void;
 }) {
   const info = MODE_INFO[mode];
   return (
-    <button
-      role="radio"
-      aria-checked={selected}
-      onClick={onSelect}
-      className={`grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-t border-rule px-3 py-3 text-left transition ${
+    // Picking a row shows its leaderboard; its Play button starts that game straight away
+    <div
+      className={`flex items-center gap-3 border-t border-rule pr-3 transition ${
         selected ? "bg-paper-deep" : "hover:bg-paper-deep/50"
       }`}
     >
-      <span className="min-w-0">
-        <span className={`block font-medium ${selected ? "text-ink-strong" : "text-ink"}`}>
-          {MODE_LABELS[mode]}
+      <button
+        role="radio"
+        aria-checked={selected}
+        onClick={onSelect}
+        className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-3 pl-3 text-left"
+      >
+        <span className="min-w-0">
+          <span className={`block font-medium ${selected ? "text-ink-strong" : "text-ink"}`}>
+            {MODE_LABELS[mode]}
+          </span>
+          <span className="block text-sm text-ink-muted">{info.blurb}</span>
         </span>
-        <span className="block text-sm text-ink-muted">{info.blurb}</span>
-      </span>
-      <span className="text-right text-xs leading-tight text-ink-muted">
-        Your best
-        <br />
-        <span className={`${display.className} text-base text-ink`}>{best ?? "—"}</span>
-      </span>
-    </button>
+        <span className="text-right text-xs leading-tight text-ink-muted">
+          Your best
+          <br />
+          <span className={`${display.className} text-base text-ink`}>{best ?? "—"}</span>
+        </span>
+      </button>
+      <button
+        onClick={onPlay}
+        disabled={loading}
+        aria-label={`Play ${MODE_LABELS[mode]}`}
+        className="group inline-flex shrink-0 items-center gap-1.5 bg-atlas-red px-3.5 py-2 text-sm font-medium text-paper transition hover:brightness-110 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
+      >
+        Play
+        <span className="transition-transform group-hover:translate-x-0.5">→</span>
+      </button>
+    </div>
   );
 }
 
