@@ -19,6 +19,7 @@ import { HINTS } from "@/lib/hints";
 import { STATE_CAPITALS } from "@/lib/stateCapitals";
 import { PROVINCE_CAPITALS, TERRITORIES } from "@/lib/provinceCapitals";
 import { MODES, MODE_INFO } from "@/lib/modes";
+import { continentOf } from "@/lib/continents";
 import type { CountryFeature, GameMode, Leaderboards, MapKind, Tier } from "@/types";
 
 // How far outside the target's outline, in on-screen pixels, a guess still counts as a hit
@@ -81,9 +82,10 @@ export default function GameContainer() {
   const mapFeatures = featuresFor(mode.map);
   const targetsFor = useCallback(
     (m: GameMode) => {
-      const { map } = MODE_INFO[m];
+      const { map, continent } = MODE_INFO[m];
       const capitals = CAPITALS_BY_MAP[map];
-      return map === "world" ? allCountries : featuresFor(map).filter((p) => capitals[p.name]);
+      if (map !== "world") return featuresFor(map).filter((p) => capitals[p.name]);
+      return continent ? allCountries.filter((c) => continentOf(c.id) === continent) : allCountries;
     },
     [allCountries, featuresFor]
   );

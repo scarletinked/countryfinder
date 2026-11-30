@@ -9,7 +9,10 @@ export interface CountryFeature {
 
 export type Tier = "easy" | "medium" | "hard";
 
-export type GameMode = "standard" | "polly" | "states" | "statehouse" | "provinces" | "provcapitals" | "birds" | "blind";
+export type GameMode =
+  | "standard" | "polly" | "states" | "statehouse" | "provinces" | "provcapitals" | "birds" | "blind"
+  // Bird Training: practice one continent's countries
+  | "learnEurope" | "learnAmericas" | "learnAfrica" | "learnAsia";
 
 // Which map a mode is played on
 export type MapKind = "world" | "us" | "ca";

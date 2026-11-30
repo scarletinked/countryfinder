@@ -1,7 +1,12 @@
 import type { GameMode, MapKind } from "@/types";
 import { PROVINCE_CAPITALS } from "./provinceCapitals";
+import type { Continent } from "./continents";
 
-export const MODES: GameMode[] = ["standard", "blind", "polly", "birds", "states", "statehouse", "provinces", "provcapitals"];
+// The main games, in the order the home screen lists them
+export const GAME_MODES: GameMode[] = ["standard", "blind", "polly", "birds", "states", "statehouse", "provinces", "provcapitals"];
+// Bird Training: one practice game per continent, listed under the main games
+export const TRAINING_MODES: GameMode[] = ["learnEurope", "learnAmericas", "learnAfrica", "learnAsia"];
+export const MODES: GameMode[] = [...GAME_MODES, ...TRAINING_MODES];
 
 // The "standard" key is kept so existing leaderboard scores carry over; only its display name changed
 export const MODE_LABELS: Record<GameMode, string> = {
@@ -13,6 +18,10 @@ export const MODE_LABELS: Record<GameMode, string> = {
   statehouse: "Polly Wants a Statehouse",
   provinces: "True North Flyover",
   provcapitals: "Polly Wants a Parliament",
+  learnEurope: "Learn Europe",
+  learnAmericas: "Learn the Americas",
+  learnAfrica: "Learn Africa",
+  learnAsia: "Learn Asia/Oceania",
 };
 
 export const POINTS_PER_ROUND = 100;
@@ -35,7 +44,14 @@ export interface ModeInfo {
   rounds: number;
   // One line for the game picker
   blurb: string;
+  // Ask only about this continent's countries (Bird Training)
+  continent?: Continent;
 }
+
+const training = (continent: Continent, blurb: string): ModeInfo => ({
+  map: "world", capitals: false, hints: false, borders: true, tiers: false, noun: "country", rounds: DEFAULT_ROUNDS,
+  blurb, continent,
+});
 
 export const MODE_INFO: Record<GameMode, ModeInfo> = {
   standard: {
@@ -70,6 +86,10 @@ export const MODE_INFO: Record<GameMode, ModeInfo> = {
     map: "ca", capitals: true, hints: false, borders: true, tiers: false, noun: "province", rounds: PROVINCE_COUNT,
     blurb: "From capital to province or territory",
   },
+  learnEurope: training("europe", "Countries of Europe"),
+  learnAmericas: training("americas", "Countries of North, Central and South America"),
+  learnAfrica: training("africa", "Countries of Africa"),
+  learnAsia: training("asia", "Countries of Asia and Oceania"),
 };
 
 export const maxScore = (mode: GameMode) => MODE_INFO[mode].rounds * POINTS_PER_ROUND;

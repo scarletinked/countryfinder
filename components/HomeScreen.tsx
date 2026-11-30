@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import * as d3 from "d3";
 import type { CountryFeature, GameMode, Leaderboards } from "@/types";
-import { MODES, MODE_INFO, MODE_LABELS } from "@/lib/modes";
+import { GAME_MODES, MODES, MODE_INFO, MODE_LABELS, TRAINING_MODES } from "@/lib/modes";
 import { display } from "@/lib/fonts";
 import { getLandmarkPoint } from "@/lib/geo-utils";
 import { readBest } from "@/lib/personalBest";
@@ -38,7 +38,7 @@ export default function HomeScreen({ countries, loading, leaderboards, onStart }
           </p>
           <h2 className={`${display.className} mb-2 text-xl font-medium text-ink-strong`}>Games</h2>
           <div role="radiogroup" aria-label="Pick a game" className="border-b border-rule">
-            {MODES.map((m) => (
+            {GAME_MODES.map((m) => (
               <GameOption
                 key={m}
                 mode={m}
@@ -51,6 +51,27 @@ export default function HomeScreen({ countries, loading, leaderboards, onStart }
             ))}
           </div>
           {loading && <p className="mt-3 text-sm text-ink-muted">Unrolling the maps…</p>}
+
+          <h2 className={`${display.className} mb-1 mt-8 text-xl font-medium text-ink-strong`}>Bird Training</h2>
+          <p className="mb-3 text-sm text-ink-muted">
+            Practise one part of the world at a time: 10 countries, all from the region you pick.
+          </p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {TRAINING_MODES.map((m) => (
+              <button
+                key={m}
+                onClick={() => onStart(m)}
+                disabled={loading}
+                className="group flex items-center justify-between gap-3 border border-atlas-red/60 bg-paper px-4 py-3 text-left transition hover:bg-paper-deep active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
+              >
+                <span>
+                  <span className="block font-medium text-atlas-red">{MODE_LABELS[m]}</span>
+                  <span className="block text-xs text-ink-muted">Your best: {bests[m] ?? "—"}</span>
+                </span>
+                <span className="text-atlas-red transition-transform group-hover:translate-x-0.5">→</span>
+              </button>
+            ))}
+          </div>
         </section>
 
         {/* Leaderboard for the picked game */}
