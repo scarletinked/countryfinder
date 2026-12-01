@@ -50,32 +50,29 @@ export default function HomeScreen({ countries, loading, leaderboards, onStart }
               />
             ))}
           </div>
-          {loading && <p className="mt-3 text-sm text-ink-muted">Unrolling the maps…</p>}
 
           <h2 className={`${display.className} mb-1 mt-8 text-xl font-medium text-ink-strong`}>Bird Training</h2>
           <p className="mb-3 text-sm text-ink-muted">
             Practise one part of the world at a time: 10 countries, all from the region you pick.
           </p>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div role="radiogroup" aria-label="Pick a training game" className="border-b border-rule">
             {TRAINING_MODES.map((m) => (
-              <button
+              <GameOption
                 key={m}
-                onClick={() => onStart(m)}
-                disabled={loading}
-                className="group flex items-center justify-between gap-3 border border-atlas-red/60 bg-paper px-4 py-3 text-left transition hover:bg-paper-deep active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
-              >
-                <span>
-                  <span className="block font-medium text-atlas-red">{MODE_LABELS[m]}</span>
-                  <span className="block text-xs text-ink-muted">Your best: {bests[m] ?? "—"}</span>
-                </span>
-                <span className="text-atlas-red transition-transform group-hover:translate-x-0.5">→</span>
-              </button>
+                mode={m}
+                best={bests[m] ?? null}
+                selected={selected === m}
+                loading={loading}
+                onSelect={() => setSelected(m)}
+                onPlay={() => onStart(m)}
+              />
             ))}
           </div>
+          {loading && <p className="mt-3 text-sm text-ink-muted">Unrolling the maps…</p>}
         </section>
 
-        {/* Leaderboard for the picked game */}
-        <section className="border-rule md:border-l md:pl-8">
+        {/* Leaderboard for the picked game; it stays in view while picking from further down the list */}
+        <section className="self-start border-rule md:sticky md:top-6 md:border-l md:pl-8">
           <LeaderboardCard
             leaderboard={leaderboards?.[selected] ?? null}
             subtitle={MODE_LABELS[selected]}
